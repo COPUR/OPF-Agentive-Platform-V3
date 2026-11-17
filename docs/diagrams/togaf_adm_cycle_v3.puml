@@ -1,0 +1,46 @@
+@startuml TOGAF_ADM_Cycle_v3
+title OPF-Agentive-Platform-V3 — TOGAF 10 ADM Cycle & Regulated Security Baseline
+
+skinparam shadowing false
+skinparam backgroundColor #f8fafc
+skinparam rectangle {
+    BackgroundColor #eff6ff
+    BorderColor #2563eb
+    RoundCorner 12
+}
+
+rectangle "Preliminary Phase\nRoot pom.xml (JDK 26 JVM / Java 21 target)\nDelivery Standard, change-evidence CI & .gitignore" as P0 #f1f5f9
+
+package "OPF V3 TOGAF ADM Architecture Cycle" {
+    rectangle "Phase A: Architecture Vision\nCBUAE Open Finance Facade\nRefactor Gap Report Baseline" as PA #dbeafe
+    rectangle "Phase B: Business Architecture\n10-Role AgentFteCatalog\nConsent Lifecycle & TPP Admission Risk States" as PB #dcfce7
+    rectangle "Phase C: Information Systems\nApiSecurityConfig + JwtClaimAuthorizationManager\nFetchAccountsUseCase + AiDataSanitizer\nOpen: Mongo Persistence, DPoP, Outbox, pgvector" as PC #e0f2fe
+    rectangle "Phase D: Technology Architecture\nSpring Boot 3.2.x + ByteBuddy 1.17.5 + JaCoCo 0.8.15\nKeycloak IdP Port + Sandbox / OpenShift" as PD #ede9fe
+
+    rectangle "Requirements Management\nOpenAPI v0.1.0 Spec + BACKLOG.md\nTODO.md + docs/gap_todo_v3.md" as RM #ffedd5
+
+    rectangle "Phase E: Opportunities & Solutions\nHardening Wave Plan (Phases 0-4)\nHexagonal Port Extraction" as PE #fef9c3
+    rectangle "Phase F: Migration Planning\nWave Sequencing to V4 Controls\n& BaaS ACL Isolation" as PF #fef3c7
+    rectangle "Phase G: Implementation Governance\nverify_change_evidence.py\n20 Security/Consent/TPP Tests + Fail-Closed JWT" as PG #fce7f3
+    rectangle "Phase H: Change Management\nSkillEvolutionWorkflow + scrum-business.md\nFeedback into V4 Economics & Sandwich" as PH #f3e8ff
+}
+
+P0 --> PA
+PA --> PB
+PB --> PC
+PC --> PD
+PD --> PE
+PE --> PF
+PF --> PG
+PG --> PH
+PH --> PA : Feeds V4 Target
+
+RM <--> PA
+RM <--> PB
+RM <--> PC
+RM <--> PD
+RM <--> PE
+RM <--> PF
+RM <--> PG
+RM <--> PH
+@enduml

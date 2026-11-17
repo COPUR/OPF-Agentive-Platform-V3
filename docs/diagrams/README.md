@@ -27,3 +27,4 @@ java -jar plantuml.jar -tsvg docs/diagrams/*.puml
 | `mcp_nebras_sequence_v3.puml` | `rendered/MCP_Nebras_Sequence_v3.svg` | MCP tool flow with prototype fallback and future gateway integration. |
 | `nebras_sdk_class_v3.puml` | `rendered/Nebras_SDK_Class_Diagram_v3.svg` | Current Java SDK class model. |
 | `nebras_sdk_sequence_v3.puml` | `rendered/Nebras_SDK_Sequence_Diagram_v3.svg` | Current SDK prototype sequence and future runtime integration points. |
+| `togaf_adm_cycle_v3.puml` | `rendered/TOGAF_ADM_Cycle_v3.svg` | TOGAF 10 ADM Cycle (Preliminary + Phases A–H) mapped to V3 capabilities, Agent-FTEs, and backlog waves. |

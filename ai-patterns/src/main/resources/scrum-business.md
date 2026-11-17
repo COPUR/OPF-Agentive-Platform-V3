@@ -1,22 +1,24 @@
-Business Architecture & Scrum Execution - X_Bank V3 Directory Mapping
-Within the decoupled Business Architecture of X_Bank, the agile planning lifecycle, BIAN domain alignments, and Scrum ceremonies map directly to the codebase components of our x_bank-agent-native-architecture-framework-v3 structure:
-1. Requirements Ingestion & Mapping (The Scrum Backlog)
-	•	Confluence Space Templates & PRDs: Handled by src/main/java/com/xbank/harness/ingestion/adapter/out/ConfluenceAdapter.java.
-	•	Blueprint Creator App Metadata: Read by src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java.
-	•	Comala Workflows Approvals: Listened to by src/main/java/com/xbank/harness/governance/adapter/in/JiraWebhookAdapter.java.
-	•	Jira Backlog Generation: Handled by src/main/java/com/xbank/harness/ingestion/adapter/out/JiraAdapter.java.
-	•	BIAN Domain Alignment: Executed by src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java.
-2. Scrum Ceremonies in the SDLC & ADM Cycle
-	•	Sprint Planning (ADM Phase A/B/C/D):
-	•	Implementation Code: src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java.
-	•	Mechanism: The Ingestion Domain checks for previous capability reuse before sprint commitments.
-	•	Daily Standup (ADM Phase G - Governance):
-	•	Implementation Code: src/main/java/com/xbank/harness/compliance/application/service/ComplianceService.java.
-	•	Mechanism: Scans active developer commits in the CI/CD pipeline. Any unauthenticated route to the CDE triggers a hard-stop, instantly notifying developers.
-	•	Sprint Review & Demo (ADM Phase E/F - Solutions & Migration):
-	•	Implementation Code: src/main/java/com/xbank/harness/quality/application/service/QualityService.java.
-	•	Mechanism: Evaluates whether the physical running code aligns perfectly with our Confluence specifications (Semantic Triangle Check).
-	•	Sprint Retrospective (ADM Phase H - Change Management):
-	•	Implementation Code: src/main/java/com/xbank/harness/quality/application/service/QualityService.java.
-	•	Mechanism: The Quality Domain computes anonymized DORA metrics and engineering bottlenecks (wait times).
+# OPF Agentive SDLC And Scrum Mapping (V3)
 
+This resource maps business intake, scrum execution, and architecture governance to actual classes under `com.xbank.opf.patterns` in `OPF-Agentive-Platform-V3`.
+
+## Business Intake And Backlog Mapping
+
+| Business Activity | OPF V3 Component | Notes |
+|---|---|---|
+| 10-Role Agent-FTE Catalogue | `com.xbank.opf.patterns.fte.AgentFteCatalog` | Governs Agents 1–10 (`AgentFteRole`), prompts, seeded identities, and RBAC collaborators. |
+| Agent-FTE Coordination | `com.xbank.opf.patterns.fte.FteHarnessCoordinator` | Resolves identities, enforces token budgets, and routes tasks. |
+| SDLC Architecture Workflow | `com.xbank.opf.patterns.fte.workflow.SdlcArchitectureWorkflowImpl` | Coordinates Temporal activities in `SdlcArchitectureActivitiesImpl`. |
+| Scrum Ceremonies Automation | `com.xbank.opf.patterns.fte.scrum.workflow.ScrumCeremoniesWorkflowImpl` | Automates standups, refinements, and architecture ceremonies. |
+| PII & Prompt Sanitization | `com.xbank.opf.patterns.harness.AiDataSanitizer` | Sanitizes prompts, memory history, model responses, and Kafka payloads. |
+| Agent Economics & Budget | `com.xbank.opf.patterns.fte.economics.FteCostOptimizer` | Enforces token budgets and raises `InsufficientFteBudgetException`. |
+| Autonomous Kafka Ingestion | `com.xbank.opf.patterns.fte.integration.adapter.in.AgentIngestionKafkaListener` | Sanitizes and routes Open Finance events to `AUTONOMOUS_INGESTION`. |
+
+## Scrum And Governance Cycle
+
+| Ceremony / ADM Phase | V3 Agent-FTE Ownership | Output |
+|---|---|---|
+| Sprint Planning (ADM A–D) | Agents 1, 2, 6, 8, 10 (`AgentFteCatalog`) | Scoped OPF microservice architecture, data ownership, and backlog tasks. |
+| Daily Standup (ADM G) | Agents 3, 5, 7 (`AiDataSanitizer`, `FteCostOptimizer`) | Sanitization gates, budget tracking, and change-evidence CI status. |
+| Sprint Review (ADM E–F) | Agents 4, 9 (`FteScrumController`, `WebClientJiraAdapter`) | HITL review tracking, SRE sizing, and OpenAPI contract verification. |
+| Retrospective (ADM H) | Agent 5 (`SkillEvolutionWorkflowImpl`) | DORA/rework review and sanitized memory updates (`MongoMemoryBank`). |

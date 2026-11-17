@@ -96,3 +96,8 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Agent-FTE Workforce** | Agent1-Agent10 roles, learned skillset sources, and OPF operating model | [Link](docs/agent_fte_workforce_v3.md) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |
+| **TOGAF ADM Cycle Review** | Preliminary + Phases A–H Assessment & Matrix | [Link](docs/togaf_adm_cycle_review_v3.md) |
+| **Product Backlog (ADM)** | TOGAF ADM Epics & User Stories | [Link](BACKLOG.md) |
+| **Prioritized TODOs** | Actionable P0–P2 Checklist | [Link](TODO.md) |
+
+![TOGAF ADM Cycle](docs/diagrams/rendered/TOGAF_ADM_Cycle_v3.svg)
