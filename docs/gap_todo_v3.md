@@ -6,7 +6,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 - [x] Implement Spring Security resource-server configuration for public and internal APIs.
 - [x] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
-- [ ] Add DPoP proof validation for SDK/API calls.
+- [x] Add DPoP proof validation for SDK/API calls.
 - [ ] Add mTLS enforcement at Kong and service-mesh boundaries.
 - [ ] Model CAAP/FAPI2 required controls as executable tests and pipeline gates.
 - [ ] Extend TPP, LFI, customer, internal operator, and Agent-FTE identity separation across all services and gateways.
@@ -16,15 +16,15 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [x] Add first-pass prompt and memory sanitizer for EID, IBAN/account references, emails, phones, and amount fields.
 - [x] Sanitize Kafka Open Finance event payloads before agent dispatch.
 - [x] Sanitize user prompts, retrieved memory history, and model responses before persistence.
-- [ ] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
-- [ ] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
-- [ ] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
+- [x] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
+- [x] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
+- [x] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
 
 ## P0 - Consent And TPP Admission
 
 - [x] Replace mock SCA status with consent state machine persistence.
 - [x] Add consent expiry, revocation, re-authentication, and scope validation.
-- [ ] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
+- [x] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
 - [x] Replace mock Keycloak credentials with real IdP client provisioning adapter.
 - [x] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
 - [ ] Add Keycloak Admin API integration test and secret-source binding for `opf.idp.provider=keycloak`.
@@ -41,8 +41,8 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 ## P1 - Platform Resilience
 
-- [ ] Implement mediator transactional outbox persistence and publisher.
-- [ ] Add Kafka retry, DLQ, poison-message handling, and idempotency keys.
+- [x] Implement mediator transactional outbox persistence and publisher.
+- [x] Add Kafka retry, DLQ, poison-message handling, and idempotency keys.
 - [ ] Add Temporal retry policies, compensation paths, and long-running workflow observability.
 - [ ] Define DR/BCP runbooks for Kafka, Temporal, MongoDB, Postgres, and gateway failure modes.
 - [ ] Add pod disruption budgets, HPA, resource requests/limits, and network policies.
@@ -71,3 +71,4 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - 2026-07-02: `identity-access/party-data-service` added `ApiSecurityConfig`, `OpenFinanceJwtAuthenticationConverter`, and `JwtClaimAuthorizationManager` to enforce stateless JWT resource-server gates for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`. Tests cover unauthenticated access, wrong identity family, missing scope, issuer, audience, expiry, client binding, and fail-closed decoder configuration.
 - 2026-07-04: `ai-patterns` added `AgentFteCatalog` and expanded the employed workforce to 10 Agent-FTEs. Tests cover catalogue size, Agents 6-10 requested specialisms, Agent5 SRE/DORA collaboration with Agent7, onboarding of 10 memory profiles, and seeded identities for Agents 6-10.
 - 2026-11-18: Completed TOGAF 10 ADM Cycle Review ([`togaf_adm_cycle_review_v3.md`](togaf_adm_cycle_review_v3.md)), added root [`BACKLOG.md`](../BACKLOG.md), [`TODO.md`](../TODO.md), root aggregator `pom.xml`, `.gitignore` build-artifact guardrails, fixed `scrum-business.md` legacy paths, unified all 6 modules on Java 26 JVM runtime (`21` bytecode target) + ByteBuddy `1.17.5` + JaCoCo `0.8.15`, and generated [`TOGAF_ADM_Cycle_v3.svg`](diagrams/rendered/TOGAF_ADM_Cycle_v3.svg).
+- 2026-11-29: Implemented P0/P1 hexagonal DDD slices (`OPF3-US-011`, `OPF3-US-006`, `OPF3-US-007`, `OPF3-US-008`, `OPF3-US-013`, `OPF3-US-014`): added RFC 9449 server-side `DpopProofValidator` + `DpopProofValidatorTest` and `JwtClaimAuthorizationManager` DPoP enforcement in `identity-access/party-data-service`; replaced untyped `PartyDataMongoRepository<Object>` with typed `PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`, repositories, and conditional MongoDB adapters (`opf.persistence.mode=mongodb`) + `MongoPersistenceAdaptersTest`; added `StructuredOpenFinanceSanitizer`, `PiiTokenVault`, and `AiSecurityRegressionCorpusTest` in `ai-patterns` for structured JSON PII classification, out-of-prompt HMAC-SHA256 tokenization/reconstruction, and prompt-injection/context-poisoning regression coverage; added `mediator-layer` transactional outbox (`PaymentCommand`, `OutboxEvent`, `PersistPaymentCommandUseCase`, `PaymentCommandService`, `KafkaOutboxPublisherAdapter`) with idempotency deduplication, exponential backoff retry, and DLQ routing + unit tests; replaced placeholder `FinacleAdapter` in `anti-corruption-layer` with typed `CoreBankingRequest`, `CoreBankingResponse`, XXE-safe `FinacleXmlMapper`, and `FinacleTransportClient` + unit tests.

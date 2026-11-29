@@ -28,31 +28,36 @@ public class ApiSecurityConfig {
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             SecurityPropertiesBinding properties,
-            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter
+            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
+            DpopProofValidator dpopProofValidator
     ) throws Exception {
         JwtClaimAuthorizationManager consentManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:consent.manage")
+                Set.of("SCOPE_internal:consent.manage"),
+                dpopProofValidator
         );
         JwtClaimAuthorizationManager tppProvisioningManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:tpp.provision")
+                Set.of("SCOPE_internal:tpp.provision"),
+                dpopProofValidator
         );
         JwtClaimAuthorizationManager developerPortalManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getDeveloperAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_portal:tpp.apply")
+                Set.of("SCOPE_portal:tpp.apply"),
+                dpopProofValidator
         );
         JwtClaimAuthorizationManager openFinanceAispManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getOpenFinanceAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_openfinance:accounts.read")
+                Set.of("SCOPE_openfinance:accounts.read"),
+                dpopProofValidator
         );
 
         return http
@@ -73,6 +78,12 @@ public class ApiSecurityConfig {
                 .formLogin(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .build();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DpopProofValidator.class)
+    DpopProofValidator dpopProofValidator() {
+        return new DpopProofValidator();
     }
 
     @Bean

@@ -29,17 +29,17 @@
 
 ### Phase B & Phase C — Business & Data (`OPF3-EPIC-03`, `OPF3-EPIC-04`)
 - **`OPF3-US-005`** *(P0 | `DONE`)*: Expand Agent-FTE workforce to 10 roles via `AgentFteCatalog`, update onboarding/identities, and fix `ai-patterns/src/main/resources/scrum-business.md`.
-- **`OPF3-US-006`** *(P0 | `READY`)*: Replace `InMemoryConsentRepository`, `InMemoryTppApplicationRepository`, and untyped `PartyDataMongoRepository<Object>` with typed MongoDB documents and indexes.
-- **`OPF3-US-007`** *(P0 | `READY`)*: Replace regex-only `AiDataSanitizer` with structured JSON field classification and irreversible token mapping + reconstruction outside prompt context.
-- **`OPF3-US-008`** *(P0 | `READY`)*: Add prompt-injection, context-poisoning, and raw-PII regression corpus.
+- **`OPF3-US-006`** *(P0 | `DONE`)*: Replace untyped `PartyDataMongoRepository<Object>` with typed `PartyProfileDocument`, `ConsentDocument`, and `TppApplicationDocument` + indexes and conditional MongoDB adapters (`opf.persistence.mode=mongodb`, preserving default in-memory adapters).
+- **`OPF3-US-007`** *(P0 | `DONE`)*: Add `StructuredOpenFinanceSanitizer` and `PiiTokenVault` for structured JSON field classification, HMAC-SHA256 irreversible token mapping, and deterministic out-of-prompt reconstruction.
+- **`OPF3-US-008`** *(P0 | `DONE`)*: Add `AiSecurityRegressionCorpusTest` covering prompt injection, context poisoning, cross-scope vault isolation, and raw PII leakage.
 - **`OPF3-US-009`** *(P1 | `READY`)*: Add `pgvector` semantic-cache port/adapter with real embeddings, trust scoring, and TTL freshness.
 
 ### Phase C — Application (`OPF3-EPIC-05`)
 - **`OPF3-US-010`** *(P0 | `DONE`)*: Implement Spring Security resource-server gates (`ApiSecurityConfig`, `JwtClaimAuthorizationManager`), Consent lifecycle, and `IdpClientProvisioningPort` (local + Keycloak).
-- **`OPF3-US-011`** *(P0 | `READY`)*: Implement server-side DPoP proof validation and extend TPP/LFI/customer/operator/Agent-FTE identity separation across services.
+- **`OPF3-US-011`** *(P0 | `DONE`)*: Implement server-side RFC 9449 `DpopProofValidator` (`typ=dpop+jwt`, non-`none` asymmetric `alg`, public `jwk`, `htm`, `htu`, `iat` freshness, `jti` replay cache, `ath` SHA-256 hash, `cnf.jkt` binding) integrated into `JwtClaimAuthorizationManager`.
 - **`OPF3-US-012`** *(P0 | `READY`)*: Add Keycloak Admin API integration test and secret binding for `opf.idp.provider=keycloak`.
-- **`OPF3-US-013`** *(P1 | `READY`)*: Implement `mediator-layer` transactional outbox, Kafka retry/DLQ/idempotency, and PISP payment saga.
-- **`OPF3-US-014`** *(P1 | `READY`)*: Replace `FinacleAdapter` placeholder return with typed ACL request/response adapters and contract tests.
+- **`OPF3-US-013`** *(P1 | `DONE`)*: Implement `mediator-layer` hexagonal transactional outbox (`PaymentCommand`, `OutboxEvent`, `PersistPaymentCommandUseCase`, `PaymentCommandService`, `KafkaOutboxPublisherAdapter`) with idempotency deduplication, exponential-backoff retries, and DLQ routing.
+- **`OPF3-US-014`** *(P1 | `DONE`)*: Replace `FinacleAdapter` placeholder return with typed `CoreBankingRequest` / `CoreBankingResponse` / `FinacleXmlMapper` behind `CoreBankingPort` and unit tests covering XML mapping and business vs technical error categories.
 - **`OPF3-US-015`** *(P1 | `READY`)*: Replace mock `WebClientGithubAdapter`/`WebClientJiraAdapter` tokens with `VaultCredentialProviderPort` and wire SDK/MCP clients to live HTTP/DPoP transport.
 
 ### Phase D, E, F, G, H (`OPF3-EPIC-06`, `OPF3-EPIC-07`, `OPF3-EPIC-08`)

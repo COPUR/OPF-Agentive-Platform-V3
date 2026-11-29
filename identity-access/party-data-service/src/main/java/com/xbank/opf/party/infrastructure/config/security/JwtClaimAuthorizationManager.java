@@ -1,5 +1,6 @@
 package com.xbank.opf.party.infrastructure.config.security;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
@@ -21,6 +22,7 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
     private final Set<String> allowedIdentityTypes;
     private final Set<String> requiredAuthorities;
     private final Clock clock;
+    private final DpopProofValidator dpopProofValidator;
 
     JwtClaimAuthorizationManager(
             OpenFinanceSecurityProperties properties,
@@ -28,7 +30,17 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
             Set<String> allowedIdentityTypes,
             Set<String> requiredAuthorities
     ) {
-        this(properties, requiredAudience, allowedIdentityTypes, requiredAuthorities, Clock.systemUTC());
+        this(properties, requiredAudience, allowedIdentityTypes, requiredAuthorities, Clock.systemUTC(), new DpopProofValidator());
+    }
+
+    JwtClaimAuthorizationManager(
+            OpenFinanceSecurityProperties properties,
+            String requiredAudience,
+            Set<String> allowedIdentityTypes,
+            Set<String> requiredAuthorities,
+            DpopProofValidator dpopProofValidator
+    ) {
+        this(properties, requiredAudience, allowedIdentityTypes, requiredAuthorities, Clock.systemUTC(), dpopProofValidator);
     }
 
     JwtClaimAuthorizationManager(
@@ -38,11 +50,23 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
             Set<String> requiredAuthorities,
             Clock clock
     ) {
+        this(properties, requiredAudience, allowedIdentityTypes, requiredAuthorities, clock, new DpopProofValidator());
+    }
+
+    JwtClaimAuthorizationManager(
+            OpenFinanceSecurityProperties properties,
+            String requiredAudience,
+            Set<String> allowedIdentityTypes,
+            Set<String> requiredAuthorities,
+            Clock clock,
+            DpopProofValidator dpopProofValidator
+    ) {
         this.properties = properties;
         this.requiredAudience = requiredAudience;
         this.allowedIdentityTypes = normalizeSet(allowedIdentityTypes);
         this.requiredAuthorities = Set.copyOf(requiredAuthorities);
         this.clock = clock;
+        this.dpopProofValidator = dpopProofValidator;
     }
 
     @Override
@@ -60,7 +84,8 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
                 && hasExpectedAudience(jwt)
                 && hasRequiredAuthorities(authentication)
                 && hasAllowedIdentityType(jwt, authentication)
-                && hasClientBinding(jwt);
+                && hasClientBinding(jwt)
+                && hasValidDpopProofIfRequired(jwt, context);
         return new AuthorizationDecision(granted);
     }
 
@@ -144,6 +169,43 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
         return "MTLS".equalsIgnoreCase(binding)
                 || "DPOP".equalsIgnoreCase(binding)
                 || "PRIVATE_KEY_JWT".equalsIgnoreCase(binding);
+    }
+
+    private boolean hasValidDpopProofIfRequired(Jwt jwt, RequestAuthorizationContext context) {
+        if (context == null || context.getRequest() == null) {
+            return true;
+        }
+        HttpServletRequest request = context.getRequest();
+        String dpopHeader = request.getHeader("DPoP");
+        String expectedJkt = extractJktThumbprint(jwt);
+        boolean dpopHeaderPresent = isPresent(dpopHeader);
+        boolean jktBoundToken = isPresent(expectedJkt);
+        if (!dpopHeaderPresent && !jktBoundToken) {
+            return true;
+        }
+        if (!dpopHeaderPresent) {
+            return false;
+        }
+        try {
+            dpopProofValidator.validate(
+                    dpopHeader,
+                    request.getMethod(),
+                    request.getRequestURL().toString(),
+                    jwt.getTokenValue(),
+                    expectedJkt
+            );
+            return true;
+        } catch (DpopProofValidator.DpopValidationException ex) {
+            return false;
+        }
+    }
+
+    private String extractJktThumbprint(Jwt jwt) {
+        Object confirmation = jwt.getClaim("cnf");
+        if (confirmation instanceof Map<?, ?> confirmationMap) {
+            return valueAsString(confirmationMap.get("jkt"));
+        }
+        return null;
     }
 
     private String valueAsString(Object value) {
