@@ -27,7 +27,8 @@ The current executable state model covers SCA consent and TPP admission. Payment
 - `OpenFinanceJwtAuthenticationConverter`: maps OAuth scopes, roles, and `opf_identity_type`/`identity_type`/`client_type` claims into authorities.
 - `JwtClaimAuthorizationManager`: denies requests unless issuer, audience, required scope, allowed identity type, expiry, and client binding are all present and valid.
 - `JwtDecoder`: uses the configured Spring `jwk-set-uri` or `issuer-uri`; without either setting the decoder fails closed instead of accepting unsigned/local tokens.
+- `DpopProofValidator`: validates RFC 9449 DPoP proof JWT headers/claims (`typ=dpop+jwt`, `alg`, `jwk`, `htm`, `htu`, `iat`, `jti`, `ath`, `jkt`).
 
 ## 5. Database Schema (Silver Copy)
-- `party_data`: Target MongoDB document store for party profiles, consent records, TPP applications, and memory-bank records. Current consent and TPP repositories have in-memory adapters behind ports, with Mongo persistence tracked in the backlog.
-- `transaction_outbox`: Planned mediator persistence for unsynced events before Kafka publishing.
+- `party_data`: Typed MongoDB documents (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`) and conditional Mongo adapters (`MongoConsentRepositoryAdapter`, `MongoTppApplicationRepositoryAdapter`) sit behind hexagonal ports alongside in-memory defaults.
+- `transaction_outbox`: Hexagonal `mediator-layer` transactional outbox model (`PaymentCommand`, `OutboxEvent`, `PaymentCommandService`, `KafkaOutboxPublisherAdapter`).

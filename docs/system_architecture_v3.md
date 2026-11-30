@@ -31,11 +31,11 @@ This document outlines the core architectural components of the Agentive-OpenFin
 
 ![Event Ingestion Flow](diagrams/rendered/Event_Ingestion_Sequence_v3.svg)
 
-- **Mediator Layer (CQRS/Event Sourcing)**: Owns the target outbox/event flow for payment commands. The current module is a scaffold and remains part of the P1 resilience backlog.
+- **Mediator Layer (CQRS/Event Sourcing)**: Implements the hexagonal transactional outbox baseline (`PersistPaymentCommandUseCase`, `PaymentCommandService`, `PaymentCommand`, `OutboxEvent`, `KafkaOutboxPublisherAdapter`); live Kafka consumer retry/DLQ wiring remains part of the P1 resilience backlog.
 - **Storage Strategy**: Golden CDC source replicated to a Silver Copy to support CQRS for Read Services.
 
 ## Integration & Legacy Layers
-- **Anti-Corruption Layer (ACL)**: Spring Boot + MuleSoft wrapping legacy endpoints.
+- **Anti-Corruption Layer (ACL)**: Spring Boot hexagonal adapter (`FinacleAdapter`, `CoreBankingPort`, `CoreBankingRequest`/`CoreBankingResponse`, XXE-hardened `FinacleXmlMapper`, `RestFinacleTransportClient`) wrapping legacy endpoints.
 - **BackEnd Systems**: 
   - FinOne (Customer API)
   - Finacle (Core Banking API - Legacy)
