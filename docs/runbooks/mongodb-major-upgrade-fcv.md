@@ -21,3 +21,7 @@ Run the automated Compose LTS policy tests and the CI change-evidence verifier b
 python3 -m unittest scripts/test_compose_mongodb_lts.py scripts/test_verify_change_evidence.py
 python3 scripts/verify_change_evidence.py --base-ref origin/master --head-ref HEAD
 ```
+
+## Minimum patch baseline
+
+- `scripts/test_compose_mongodb_lts.py` enforces `mongo:8.0.38` or newer on the 8.0 LTS track and runs in the Change Evidence workflow; any older 8.0 patch fails CI.

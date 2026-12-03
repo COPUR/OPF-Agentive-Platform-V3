@@ -10,7 +10,8 @@ COMPOSE_FILES = (
 )
 RUNBOOK_FILE = REPO_ROOT / "docs" / "runbooks" / "mongodb-major-upgrade-fcv.md"
 MONGO_IMAGE_PATTERN = re.compile(r"^\s*image:\s*mongo:(\S+)\s*$", re.MULTILINE)
-MONGO_LTS_TAG_PATTERN = re.compile(r"^8\.0\.\d+$")
+MONGO_LTS_TAG_PATTERN = re.compile(r"^8\.0\.(\d+)$")
+MINIMUM_PATCH = 38  # 8.0.38 is the approved LTS baseline; 8.0.37 and older are rejected
 
 
 class ComposeMongoDbLtsTest(unittest.TestCase):
@@ -36,6 +37,12 @@ class ComposeMongoDbLtsTest(unittest.TestCase):
                 tag.startswith("8.2."),
                 f"MongoDB image in {compose_path} must not use EOL 8.2.x track: mongo:{tag}",
             )
+            patch = int(MONGO_LTS_TAG_PATTERN.match(tag).group(1))
+            self.assertGreaterEqual(
+                patch,
+                MINIMUM_PATCH,
+                f"MongoDB image in {compose_path} must be at least mongo:8.0.{MINIMUM_PATCH}, found mongo:{tag}",
+            )
             discovered_tags[str(compose_path.relative_to(REPO_ROOT))] = tag
 
         self.assertEqual(
@@ -53,6 +60,8 @@ class ComposeMongoDbLtsTest(unittest.TestCase):
         pinned_tag = compose_tag.group(1)
 
         self.assertIn(f"mongo:{pinned_tag}", runbook)
+        self.assertIn(f"MongoDB {pinned_tag} LTS Target", runbook)
+        self.assertNotIn("8.0.37", runbook)
         self.assertIn("6.0 -> 7.0 -> 8.0", runbook)
         self.assertIn('setFeatureCompatibilityVersion: "7.0"', runbook)
         self.assertIn('setFeatureCompatibilityVersion: "8.0"', runbook)
