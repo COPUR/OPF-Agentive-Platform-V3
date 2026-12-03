@@ -14,3 +14,10 @@ Never skip major versions on an existing `/data/db` volume:
 3. **Step 2 (`7.0 -> 8.0.38`):**
    - Upgrade binaries to `8.0.38`, validate smoke tests, then set `db.adminCommand({ setFeatureCompatibilityVersion: "8.0", confirm: true })` ONLY after bake window.
 4. **Rollback:** While `FCV` remains at the prior major version before the bake commit, binary downgrade is reversible; once bumped, restore from the pre-step snapshot.
+
+## Verification
+Run the automated Compose LTS policy tests and the CI change-evidence verifier before opening or merging a PR that updates Docker Compose definitions:
+```bash
+python3 -m unittest scripts/test_compose_mongodb_lts.py scripts/test_verify_change_evidence.py
+python3 scripts/verify_change_evidence.py --base-ref origin/master --head-ref HEAD
+```

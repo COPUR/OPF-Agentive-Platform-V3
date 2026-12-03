@@ -53,6 +53,31 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
         self.assertTrue(report.is_valid)
         self.assertEqual((), report.changed_paths)
 
+    def test_rejects_docker_compose_change_without_test_evidence(self):
+        report = build_report([
+            "identity-access/docker-compose.yml",
+            "infrastructure/sandbox/docker-compose.yml",
+            "docs/runbooks/mongodb-major-upgrade-fcv.md",
+        ])
+
+        self.assertFalse(report.is_valid)
+        self.assertEqual(2, len(report.source_paths))
+        self.assertFalse(report.has_test_evidence)
+        self.assertTrue(report.has_documentation_evidence)
+
+    def test_accepts_docker_compose_change_with_test_and_runbook(self):
+        report = build_report([
+            "identity-access/docker-compose.yml",
+            "infrastructure/sandbox/docker-compose.yml",
+            "docs/runbooks/mongodb-major-upgrade-fcv.md",
+            "scripts/test_compose_mongodb_lts.py",
+        ])
+
+        self.assertTrue(report.is_valid)
+        self.assertEqual(2, len(report.source_paths))
+        self.assertTrue(report.has_test_evidence)
+        self.assertTrue(report.has_documentation_evidence)
+
 
 if __name__ == "__main__":
     unittest.main()
