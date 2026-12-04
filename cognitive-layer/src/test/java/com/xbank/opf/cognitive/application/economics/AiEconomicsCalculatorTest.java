@@ -51,4 +51,11 @@ class AiEconomicsCalculatorTest {
     void shouldRejectNegativeTokens() {
         assertThrows(IllegalArgumentException.class, () -> new TokenUsage(AiModelTier.FAST_SLM, -10, 50));
     }
+
+    @Test
+    void shouldRejectNullTierAndReturnZeroBudgetForEmptyOrNullTasks() {
+        assertThrows(IllegalArgumentException.class, () -> new TokenUsage(null, 10, 10));
+        assertEquals(BigDecimal.ZERO, calculator.planBudget(null, AiModelTier.FAST_SLM, 100, 50));
+        assertEquals(BigDecimal.ZERO, calculator.planBudget(List.of(), AiModelTier.FAST_SLM, 100, 50));
+    }
 }
