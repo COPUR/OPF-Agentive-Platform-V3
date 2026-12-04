@@ -27,5 +27,8 @@ public class OpenFinanceControllerTest {
         assertNotNull(response);
         Map<String, Object> data = (Map<String, Object>) response.get("Data");
         assertEquals("MOCKED_ACCOUNTS", data.get("Account"));
+
+        // Default constructor handles absent local Temporal server gracefully
+        assertNotNull(new OpenFinanceController());
     }
 }
