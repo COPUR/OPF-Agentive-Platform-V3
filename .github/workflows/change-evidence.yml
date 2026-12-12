@@ -21,6 +21,9 @@ jobs:
       - name: Run Compose MongoDB LTS tests
         run: python3 -m unittest scripts/test_compose_mongodb_lts.py
 
+      - name: Run Portal Lockfile Sync tests
+        run: python3 -m unittest scripts/test_portal_lockfile_sync.py
+
       - name: Verify source changes include tests and docs
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
