@@ -6,12 +6,15 @@ on:
     branches:
       - master
 
+permissions:
+  contents: read
+
 jobs:
   verify-change-evidence:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER_LABELS || '["self-hosted", "linux", "copur-free"]') }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
@@ -23,6 +26,9 @@ jobs:
 
       - name: Run Portal Lockfile Sync tests
         run: python3 -m unittest scripts/test_portal_lockfile_sync.py
+
+      - name: Run workflow runner tests
+        run: python3 -m unittest scripts/test_workflow_runners.py
 
       - name: Verify source changes include tests and docs
         run: |
