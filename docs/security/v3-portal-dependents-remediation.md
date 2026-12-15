@@ -14,4 +14,4 @@
   - `zod`: `4.6.7` (clears high alerts)
   - `baseline-browser-mapping`: `2.11.44` (clears medium alerts)
   - `cross-spawn`: `7.1.2` (preserved from `#28`)
-- **Verification:** `scripts/test_portal_lockfile_sync.py` verifies all patched dependency versions across both V3 portal lockfiles alongside `npm ci --ignore-scripts && npm run build && npm run lint`, `verify_change_evidence.py`, and `gitleaks`.
+- **Verification:** `scripts/test_portal_lockfile_sync.py` verifies all patched dependency versions across both V3 portal lockfiles alongside `npm ci --ignore-scripts && npm run build` (both portals), `verify_change_evidence.py`, and `gitleaks` (pre-existing `npm run lint` errors in `src/app/page.tsx` are untouched/out of scope).
