@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify-change-evidence:
-    runs-on: ${{ fromJSON(vars.CI_RUNNER_LABELS || '["self-hosted", "linux", "copur-free"]') }}
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -29,6 +29,9 @@ jobs:
 
       - name: Run workflow runner tests
         run: python3 -m unittest scripts/test_workflow_runners.py
+
+      - name: Run visibility-based CI runner Cucumber tests
+        run: python3 -m unittest tests/test_ci_runner_visibility_cucumber.py
 
       - name: Verify source changes include tests and docs
         run: |
