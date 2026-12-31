@@ -150,7 +150,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 - OpenShift manifests do not deploy the Java services, frontends, MCP server, MongoDB, Kong, or Redis shown in diagrams.
 - Sandbox credentials are hardcoded (`opfpassword`, Keycloak `admin/admin`, Mongo `root/password`).
 - Temporal and semantic pgvector share the same Postgres service in sandbox, which is convenient but not a clean production topology.
-- Next.js build warns that a higher-level `/Users/alicopur/package-lock.json` is selected as workspace root; set `turbopack.root` or fix lockfile layout.
+- Next.js build warns that a higher-level `<agent-home>/package-lock.json` is selected as workspace root; set `turbopack.root` or fix lockfile layout.
 
 ### P2: Documentation consistency gaps
 
@@ -251,7 +251,7 @@ Definition of done:
 
 ## Java Hexagonal Refactor Plan
 
-This Java plan applies the hexagonal architecture guardrails from `/Users/alicopur/Documents/EnhancedLoanManagement/docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` to the OPF Java modules. The target shape is domain-first Java: pure domain models, input/output ports, application use cases, and infrastructure adapters at the edge.
+This Java plan applies the hexagonal architecture guardrails from `<agent-home>/Documents/EnhancedLoanManagement/docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` to the OPF Java modules. The target shape is domain-first Java: pure domain models, input/output ports, application use cases, and infrastructure adapters at the edge.
 
 ### Java package standard
 
