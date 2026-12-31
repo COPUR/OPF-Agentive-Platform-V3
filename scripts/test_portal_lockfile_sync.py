@@ -38,7 +38,7 @@ class PortalLockfileSyncTest(unittest.TestCase):
             ("postcss", (8, 5, 23)),
             ("browserslist", (4, 29, 6)),
             ("js-yaml", (4, 3, 3)),
-            ("minimatch", (11, 0, 8)),
+            ("minimatch", (11, 0, 13)),
             ("nanoid", (3, 3, 20)),
             ("source-map-js", (1, 3, 0)),
             ("zod", (4, 6, 7)),
